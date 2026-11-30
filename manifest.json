@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "UMS Upload Content Maker",
+  "version": "2.0.0",
+  "description": "Makes test videos, PDFs and images that carry a UMS lecture's own details, read from the page link with your UMS login.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArs8P6Zs7vrODmfVTQQWEC7BjrO2J+6anTtHaC7KYUzeV81bUSbM5qSLwm4GnwZ2K4Zf88c3D+OZ570lQ4kT3B+0cL3uaSPCf1mBzeVAvmVAKKnLW+rBXuY6Rd08wYkSN3ufhKTLRloAAj9N12X/fwlT9n3wTN7b/ESIi918zIk6cohCZUxYCeHZu9Rn/ovcXluqPpixr3VElU6GsWWDkR/eMD7M4KYQiwthReuDWrWxOXe//ATx10hbys0aObrI8fFSyp2QpaVbyNoCb0I8C2JcGLMBCSOT6JKV7Ir9QLDDe3OdK8LPZ4z6OZyiluZHMr+a0ZFUrjCM/vdlsUCJPmQIDAQAB",
+  "action": {
+    "default_title": "Make upload test files for this UMS page",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["tabs", "scripting", "storage", "alarms", "downloads", "nativeMessaging"],
+  "host_permissions": ["https://*.osl.team/*"]
+}

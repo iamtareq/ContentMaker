@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Upload Content Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 4h4v2.5a1.5 1.5 0 1 0 3 0V4h4v5h-2.5a1.5 1.5 0 1 0 0 3H20v8h-5v-2.5a1.5 1.5 0 1 0-3 0V20H4v-5h2.5a1.5 1.5 0 1 0 0-3H4V4h5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></symbol>
+</svg>
+
+<header class="bar">
+  <div class="bar-inner">
+    <span class="tag-chip">UPLOAD TEST</span>
+    <span class="bar-name">Upload Content Maker</span>
+    <nav class="bar-nav" aria-label="Sections">
+      <button type="button" id="navMake" aria-current="page">Make files</button>
+      <button type="button" id="navFind">Find a run</button>
+    </nav>
+    <span class="bar-gap"></span>
+    <button type="button" id="updateBtn" class="bar-update" hidden><svg class="ic"><use href="#i-refresh"/></svg><span id="updateBtnText">Update ready</span></button>
+    <button type="button" id="testerBtn" class="bar-user" title="Your name goes on every file as Tester"><i id="testerInit">?</i><span id="testerName">Set your name</span></button>
+  </div>
+</header>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- ======================= Make files ======================= -->
+<main id="viewMake" class="main">
+  <div class="top-row">
+    <ol class="steps" id="steps" aria-label="Steps">
+      <li><button type="button" data-step="page">Page</button></li>
+      <li><button type="button" data-step="review">Review</button></li>
+      <li><button type="button" data-step="files">Files</button></li>
+    </ol>
+    <span id="readPill" class="pill" hidden></span>
+  </div>
+
+  <!-- step 1: page -->
+  <section id="stepPage" class="step" aria-labelledby="h-page">
+    <div class="hero">
+      <h1 id="h-page">Which UMS page are you uploading to?</h1>
+      <p class="lede">Paste its link. The app reads the lecture or content details with your UMS login, then makes the video, PDF and image for it.</p>
+      <form id="linkForm" class="linkbox" novalidate>
+        <svg class="ic"><use href="#i-link"/></svg>
+        <input id="srcUrl" type="url" autocomplete="off" spellcheck="false" aria-label="UMS page link"
+          placeholder="https://ums-5.osl.team/Administration/Lecture/IndividualLectureFileUpload?lectureId=…">
+        <button type="submit" id="getInfoBtn" class="btn primary">Read page</button>
+      </form>
+      <p id="urlStatus" class="status" role="status" hidden></p>
+      <div class="hero-foot">
+        <label class="switch-label" for="autoMake"><input type="checkbox" id="autoMake" class="switch" role="switch"><b>Make files right away</b></label>
+        <span class="sep" aria-hidden="true"></span>
+        <span class="muted-line"><svg class="ic"><use href="#i-puzzle"/></svg>Or click the toolbar icon on any UMS upload page. Filled-in forms are read too.</span>
+      </div>
+    </div>
+
+    <div class="grid-start">
+      <section class="card" aria-labelledby="h-pages">
+        <h2 class="h-label" id="h-pages">No link? Start from an upload page</h2>
+        <div id="pageBtns" class="pages"></div>
+      </section>
+      <section class="card" aria-labelledby="h-recent">
+        <div class="card-head"><h2 class="h-label" id="h-recent">Your recent runs</h2><button type="button" id="allRunsBtn" class="btn ghost sm">All runs</button></div>
+        <div id="recentRuns" class="runs"></div>
+        <p id="recentEmpty" class="empty">Files you make show up here, so you can make the same files again in one click.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- step 2: review -->
+  <section id="stepReview" class="step" aria-label="Review" hidden>
+    <div class="grid-review">
+      <div class="stack">
+        <article class="tag" id="tag">
+          <div class="tag-top"><span class="hole" aria-hidden="true"></span><span id="tagSource" class="src"></span><span id="tagHost" class="host"></span></div>
+          <div class="tag-body">
+            <div id="tagView" class="stack">
+              <div><p class="eyebrow" id="tagCrumb"></p><h2 id="tagTitle"></h2></div>
+              <dl class="kv" id="tagKv"></dl>
+              <p class="tag-path" id="tagPath"></p>
+            </div>
+            <div id="tagEdit" class="edit" hidden>
+              <label class="field" for="preset"><span class="label">Upload page</span><select id="preset"></select></label>
+              <label class="field" for="title"><span class="label">Lecture / content name</span><input id="title" type="text" autocomplete="off"></label>
+              <div class="kv-head" aria-hidden="true"><span class="label">Field</span><span class="label">Value</span></div>
+              <div id="fields" class="kv-list"></div>
+              <div class="edit-actions">
+                <button type="button" id="addField" class="btn ghost sm">+ Add field</button>
+                <button type="button" id="editDone" class="btn sm">Done</button>
+              </div>
+            </div>
+            <div class="tag-foot">
+              <span class="stamp" id="runStamp"></span>
+              <span class="muted">Run ID printed on every file</span>
+              <button type="button" id="editBtn" class="btn ghost"><svg class="ic"><use href="#i-edit"/></svg><span>Edit details</span></button>
+            </div>
+          </div>
+        </article>
+
+        <div class="note-box">
+          <div class="note-line">
+            <svg class="ic"><use href="#i-file"/></svg>
+            <span id="noteSummary"></span>
+            <button type="button" id="noteBtn" class="btn ghost sm" aria-expanded="false" aria-controls="noteEdit">Write my own</button>
+          </div>
+          <div id="noteEdit" class="note-edit" hidden>
+            <textarea id="text" rows="9" aria-label="Note text"></textarea>
+            <div class="note-meta"><span id="textCount" class="mono muted"></span><button type="button" id="noteReset" class="btn ghost sm">Write it from the details again</button></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="outs" aria-labelledby="h-outs">
+        <div class="outs-head"><h2 class="h-label" id="h-outs">What to make</h2><span class="accepts" id="accepts"></span></div>
+
+        <div class="out" id="videoRow">
+          <div class="out-head">
+            <span class="out-ico"><svg class="ic"><use href="#i-video"/></svg></span>
+            <span class="out-name"><b>Video</b><small id="sumVideo"></small></span>
+            <button type="button" class="chev" data-toggle="videoSet" aria-expanded="false" aria-controls="videoSet">Settings</button>
+            <input type="checkbox" id="outVideo" class="switch" role="switch" aria-label="Make a video">
+          </div>
+          <div class="out-body" id="videoSet" hidden>
+            <div class="seg-row"><span class="seg-label">Length</span>
+              <div class="seg-wrap">
+                <div class="seg" role="radiogroup" aria-label="Video length">
+                  <label><input type="radio" name="vLen" value="15"><span>15 s</span></label>
+                  <label><input type="radio" name="vLen" value="30"><span>30 s</span></label>
+                  <label><input type="radio" name="vLen" value="60"><span>1 min</span></label>
+                  <label><input type="radio" name="vLen" value="300"><span>5 min</span></label>
+                  <label><input type="radio" name="vLen" value="custom"><span>Custom</span></label>
+                </div>
+                <label class="num-inline" id="durationWrap" hidden><input id="duration" type="number" min="3" max="600" step="1" inputmode="numeric" aria-label="Video length in seconds"> sec</label>
+              </div>
+            </div>
+            <div class="seg-row"><span class="seg-label">Resolution</span>
+              <div class="seg" role="radiogroup" aria-label="Resolution">
+                <label><input type="radio" name="vRes" value="854x480"><span>480p</span></label>
+                <label><input type="radio" name="vRes" value="1280x720"><span>720p</span></label>
+                <label><input type="radio" name="vRes" value="1920x1080"><span>1080p</span></label>
+              </div>
+            </div>
+            <div class="seg-row"><span class="seg-label">Audio</span>
+              <div class="seg" role="radiogroup" aria-label="Audio">
+                <label><input type="radio" name="vAudio" value="tone"><span>Soft tone</span></label>
+                <label><input type="radio" name="vAudio" value="silent"><span>Silent</span></label>
+                <label><input type="radio" name="vAudio" value="none"><span>None</span></label>
+              </div>
+            </div>
+          </div>
+          <p class="out-note" id="videoNote" hidden></p>
+        </div>
+
+        <div class="out" id="pdfRow">
+          <div class="out-head">
+            <span class="out-ico"><svg class="ic"><use href="#i-file"/></svg></span>
+            <span class="out-name"><b>PDF note</b><small id="sumPdf"></small></span>
+            <button type="button" class="chev" data-toggle="pdfSet" aria-expanded="false" aria-controls="pdfSet">Settings</button>
+            <input type="checkbox" id="outPdf" class="switch" role="switch" aria-label="Make PDF notes">
+          </div>
+          <div class="out-body" id="pdfSet" hidden>
+            <div class="seg-row"><span class="seg-label">Shows</span>
+              <div class="seg" role="radiogroup" aria-label="PDF content">
+                <label><input type="radio" name="pShows" value="info-note"><span>Info box + note text</span></label>
+                <label><input type="radio" name="pShows" value="info"><span>Info box only</span></label>
+              </div>
+            </div>
+            <div class="seg-row"><span class="seg-label">How many</span>
+              <div class="stepper">
+                <button type="button" data-step-for="pdfCount" data-d="-1" aria-label="One PDF fewer">−</button>
+                <input id="pdfCount" type="number" min="1" max="10" step="1" inputmode="numeric" aria-label="How many PDFs">
+                <button type="button" data-step-for="pdfCount" data-d="1" aria-label="One PDF more">+</button>
+              </div>
+            </div>
+          </div>
+          <p class="out-note" id="pdfNote" hidden></p>
+        </div>
+
+        <div class="out" id="imageRow">
+          <div class="out-head">
+            <span class="out-ico"><svg class="ic"><use href="#i-image"/></svg></span>
+            <span class="out-name"><b>Image</b><small id="sumImage"></small></span>
+            <button type="button" class="chev" data-toggle="imageSet" aria-expanded="false" aria-controls="imageSet">Settings</button>
+            <input type="checkbox" id="outImage" class="switch" role="switch" aria-label="Make images">
+          </div>
+          <div class="out-body" id="imageSet" hidden>
+            <div class="seg-row"><span class="seg-label">Shows</span>
+              <div class="seg" role="radiogroup" aria-label="Image content">
+                <label><input type="radio" name="iShows" value="info"><span>Info card</span></label>
+                <label><input type="radio" name="iShows" value="info-note"><span>Info card + note text</span></label>
+              </div>
+            </div>
+            <div class="seg-row"><span class="seg-label">Size</span>
+              <div class="seg-wrap">
+                <select id="imgSize" aria-label="Image size">
+                  <option value="1280x720">1280 × 720 · HD landscape</option>
+                  <option value="1920x1080">1920 × 1080 · Full HD</option>
+                  <option value="3840x2160">3840 × 2160 · 4K</option>
+                  <option value="1080x1080">1080 × 1080 · Square</option>
+                  <option value="1080x1350">1080 × 1350 · Portrait 4:5</option>
+                  <option value="1240x1754">1240 × 1754 · A4 portrait</option>
+                  <option value="custom">Custom size</option>
+                </select>
+                <span class="num-inline" id="customSize" hidden>
+                  <input id="imgW" type="number" min="64" max="8000" step="1" inputmode="numeric" aria-label="Width in pixels"> ×
+                  <input id="imgH" type="number" min="64" max="8000" step="1" inputmode="numeric" aria-label="Height in pixels"> px
+                </span>
+              </div>
+            </div>
+            <div class="seg-row"><span class="seg-label">Format</span>
+              <div class="seg" role="radiogroup" aria-label="Image format">
+                <label><input type="radio" name="iFmt" value="png"><span>PNG</span></label>
+                <label><input type="radio" name="iFmt" value="jpeg"><span>JPG</span></label>
+                <label><input type="radio" name="iFmt" value="webp"><span>WebP</span></label>
+              </div>
+            </div>
+            <div class="seg-row"><span class="seg-label">How many</span>
+              <div class="stepper">
+                <button type="button" data-step-for="imgCount" data-d="-1" aria-label="One image fewer">−</button>
+                <input id="imgCount" type="number" min="1" max="20" step="1" inputmode="numeric" aria-label="How many images">
+                <button type="button" data-step-for="imgCount" data-d="1" aria-label="One image more">+</button>
+              </div>
+            </div>
+          </div>
+          <p class="out-note" id="imageNote" hidden></p>
+        </div>
+
+        <div class="previews" aria-label="Previews">
+          <button type="button" class="pv" data-preview="video" id="pvVideoBtn"><span class="pv-frame"><canvas id="pvVideo"></canvas></span><span class="pv-cap" id="pvVideoCap">Video</span></button>
+          <button type="button" class="pv pv-tall" data-preview="pdf" id="pvPdfBtn"><span class="pv-frame"><canvas id="pvPdf"></canvas></span><span class="pv-cap" id="pvPdfCap">PDF</span></button>
+          <button type="button" class="pv" data-preview="image" id="pvImageBtn"><span class="pv-frame"><canvas id="pvImage"></canvas></span><span class="pv-cap" id="pvImageCap">Image</span></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="actionbar">
+      <span class="sum"><span><b id="sumCount"></b><span id="sumTime"></span></span><span class="stamp sm" id="runStamp2"></span></span>
+      <span id="genHint" class="gen-hint" role="status"></span>
+      <button type="button" id="backBtn" class="btn">Back</button>
+      <button type="button" id="generate" class="btn primary lg"><svg class="ic"><use href="#i-down"/></svg><span id="generateText">Make files</span></button>
+    </div>
+  </section>
+
+  <!-- step 3: files -->
+  <section id="stepFiles" class="step" aria-labelledby="doneTitle" hidden>
+    <div class="done-head" id="doneHead">
+      <span class="badge" id="doneBadge" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg><span class="spin"></span></span>
+      <div class="min0">
+        <h1 id="doneTitle"></h1>
+        <p class="done-sub"><span id="doneName"></span><span class="stamp sm" id="doneRun"></span><button type="button" id="copyRun" class="btn ghost sm"><svg class="ic"><use href="#i-copy"/></svg>Copy</button></p>
+      </div>
+      <div class="btns">
+        <button type="button" id="openPage" class="btn"><svg class="ic"><use href="#i-out"/></svg>Open upload page</button>
+        <button type="button" id="downloadAll" class="btn primary lg"><svg class="ic"><use href="#i-down"/></svg><span id="downloadAllText">Download all</span></button>
+      </div>
+    </div>
+    <div class="grid-files">
+      <div id="fileGrid" class="fgrid"></div>
+      <section class="card checklist" aria-labelledby="checkTitle">
+        <h2 class="h-label" id="checkTitle">Where each file goes on this page</h2>
+        <ol id="checklist"></ol>
+        <p class="tip"><svg class="ic"><use href="#i-info"/></svg><span id="tipText"></span></p>
+      </section>
+    </div>
+    <div class="files-foot">
+      <button type="button" id="againBtn" class="btn">Make again with a new Run ID</button>
+      <button type="button" id="editAgainBtn" class="btn ghost">Change settings</button>
+      <button type="button" id="newPageBtn" class="btn ghost">Start with another page</button>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= Find a run ======================= -->
+<main id="viewFind" class="main" hidden>
+  <div class="hero find-hero">
+    <h1>Find a run</h1>
+    <p class="lede">Paste the Run ID printed on an uploaded video, PDF or image. You can also search by lecture name or any ID.</p>
+    <form id="findForm" class="linkbox" role="search">
+      <svg class="ic"><use href="#i-search"/></svg>
+      <input id="findInput" type="search" autocomplete="off" spellcheck="false" aria-label="Run ID, name or ID" placeholder="R261130-1012-K7QF, a lecture name or any ID">
+      <button type="submit" class="btn primary">Find</button>
+    </form>
+  </div>
+  <div class="grid-find">
+    <div>
+      <article class="tag match" id="matchCard" hidden>
+        <div class="tag-top"><span class="hole" aria-hidden="true"></span><span id="matchLabel">MATCH FOUND</span><span id="matchWhen" class="host"></span></div>
+        <div class="tag-body">
+          <div><p class="eyebrow" id="matchCrumb"></p><h2 id="matchTitle"></h2></div>
+          <dl class="kv" id="matchKv"></dl>
+          <div class="tag-foot">
+            <span class="stamp" id="matchRun"></span>
+            <button type="button" id="matchCopy" class="btn ghost"><svg class="ic"><use href="#i-copy"/></svg>Copy details</button>
+            <button type="button" id="matchOpen" class="btn ghost"><svg class="ic"><use href="#i-out"/></svg>Upload page</button>
+            <button type="button" id="matchReuse" class="btn">Use again</button>
+          </div>
+        </div>
+      </article>
+      <div class="card empty-card" id="matchEmpty"><svg class="ic"><use href="#i-search"/></svg><p id="matchEmptyText"></p></div>
+    </div>
+    <section class="card" aria-label="Runs">
+      <div class="filters">
+        <select id="fPage" aria-label="Upload page"></select>
+        <select id="fTester" aria-label="Tester"></select>
+        <select id="fPeriod" aria-label="When">
+          <option value="all">Any time</option>
+          <option value="1">Today</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+        <span class="filters-gap"></span>
+        <button type="button" id="histCsv" class="btn sm"><svg class="ic"><use href="#i-down"/></svg>Export CSV</button>
+        <label class="btn sm" for="histImport"><svg class="ic"><use href="#i-upload"/></svg>Import CSV</label>
+        <input type="file" id="histImport" accept=".csv,text/csv" hidden>
+        <button type="button" id="histClear" class="btn ghost sm danger">Clear</button>
+      </div>
+      <div class="table-scroll">
+        <table class="runs-table">
+          <thead><tr><th>Made</th><th>Run ID</th><th>Name</th><th>Tester</th><th>Files</th></tr></thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+      <p id="histEmpty" class="empty" hidden></p>
+      <p class="hint">Runs are saved in this browser. To share them, export a CSV; a teammate's Import CSV adds their runs to your list.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <span id="versionText"></span>
+  <button type="button" id="checkUpdates" class="link-btn" hidden>Check for updates</button>
+  <a id="repoLink" href="https://github.com/iamtareq/ContentMaker" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<!-- ======================= dialogs ======================= -->
+<dialog id="previewDlg" class="dlg dlg-wide" aria-labelledby="pvTitle">
+  <div class="dlg-head">
+    <h2 id="pvTitle" class="sr-only">Preview</h2>
+    <div class="tabs" role="tablist" aria-label="Preview type">
+      <button type="button" role="tab" id="tabVideo" aria-selected="true">Video</button>
+      <button type="button" role="tab" id="tabPdf" aria-selected="false">PDF</button>
+      <button type="button" role="tab" id="tabImage" aria-selected="false">Image</button>
+    </div>
+    <span class="stamp sm" id="runIdOut"></span>
+    <button type="button" class="icon-btn" data-close aria-label="Close preview"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="stage" id="stage"><canvas id="previewCanvas" aria-label="Preview of the file"></canvas></div>
+  <div class="scrub" id="scrubVideo">
+    <input type="range" id="scrub" min="0" max="30" step="0.1" value="0" aria-label="Preview time">
+    <span id="scrubTime" class="mono"></span>
+  </div>
+  <div class="scrub" id="pager" hidden>
+    <button type="button" id="pagePrev" class="btn sm">Previous</button>
+    <span id="pageInfo" class="mono"></span>
+    <button type="button" id="pageNext" class="btn sm">Next</button>
+  </div>
+  <p id="previewHint" class="out-note warn" hidden></p>
+</dialog>
+
+<dialog id="updateDlg" class="dlg" aria-labelledby="updTitle">
+  <div class="dlg-head">
+    <h2 id="updTitle">Update ready</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <p id="updSub" class="muted"></p>
+  <div id="updNotes" class="upd-notes"></div>
+  <div id="updSetup" class="upd-setup" hidden>
+    <h3>One-time setup on this computer</h3>
+    <ol>
+      <li>Open <b>chrome://extensions</b> and find <b>Loaded from</b> on this extension's card. That is the app folder.</li>
+      <li>In that folder, double-click <b>Install-Updater.cmd</b>.</li>
+      <li>Come back here and click <b>Update now</b> again.</li>
+    </ol>
+    <p class="muted">Or update by hand: double-click <b>Update.cmd</b> in the same folder, then press the reload arrow on the extension's card.</p>
+  </div>
+  <p id="updStatus" class="status" role="status" hidden></p>
+  <div class="dlg-actions">
+    <button type="button" class="btn" data-close>Later</button>
+    <button type="button" id="updNow" class="btn primary"><svg class="ic"><use href="#i-refresh"/></svg>Update now</button>
+  </div>
+</dialog>
+
+<dialog id="testerDlg" class="dlg dlg-narrow" aria-labelledby="testerTitle">
+  <form id="testerForm" method="dialog">
+    <div class="dlg-head">
+      <h2 id="testerTitle">Your name</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="muted">It goes on every file as Tester, so the team can see who made a run.</p>
+    <label class="field" for="testerInput"><span class="label">Name</span><input id="testerInput" type="text" autocomplete="name" maxlength="40"></label>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/mediabunny.min.js"></script>
+<script src="ums.js"></script>
+<script src="updater.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

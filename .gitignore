@@ -1,0 +1,5 @@
+# private key that made the extension's "key"; never publish it
+keys/
+# written per computer by Install-Updater.cmd and the updater
+updater/host.json
+updater/last-update.log
